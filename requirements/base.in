@@ -1,5 +1,5 @@
 # Direct dependencies of the site. After an edit, run the two commands in README.md.
-django>=5.2.20,<5.3        # LTS, security updates until April 2028
+django>=6.1.4,<6.2        # LTS, security updates until April 2028
 argon2-cffi>=25.1
 dj-database-url>=3.2
 django-jazzmin>=4.4
