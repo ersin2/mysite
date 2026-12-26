@@ -36,7 +36,7 @@ jobs:
           DJANGO_SETTINGS_MODULE: mysite.settings.prod
           ALLOWED_HOSTS: example.com
           ADMIN_PATH: ci-only-door-8f3k
-          DATABASE_URL: sqlite://:memory:
+          DATABASE_URL: "sqlite://:memory:"
           REDIS_URL: redis://127.0.0.1:6379/0
       - name: Risky code
         run: bandit -q -r apps mysite -x '*/tests/*,*/tests.py'
