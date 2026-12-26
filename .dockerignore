@@ -1,9 +1,13 @@
-.git/
-.env
-__pycache__/
-*.pyc
-*.pyo
-*.pyd
-db.sqlite3
-media/
-.vscode/
+# Nothing goes into the image unless it is named here.
+*
+!apps
+!mysite
+!static
+!template
+!requirements/base.txt
+!manage.py
+!gunicorn.conf.py
+!entrypoint.sh
+**/__pycache__
+**/tests
+**/tests.py

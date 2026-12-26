@@ -1,13 +1,6 @@
-#!/bin/bash
+#!/bin/sh
+# Stop at the first error, so the site never starts on a half-updated database.
+set -eu
 
-# Apply database migrations
-echo "Apply database migrations"
-python manage.py migrate
-
-# Collect static files
-echo "Collect static files"
-python manage.py collectstatic --noinput
-
-# Start server
-echo "Starting server"
-exec "$@"
+python manage.py migrate --noinput
+exec gunicorn mysite.wsgi:application

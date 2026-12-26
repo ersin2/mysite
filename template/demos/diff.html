@@ -1,0 +1,17 @@
+<div class="demo demo-diff">
+    <p class="demo-bar"><b>src/orders.ts</b><span class="reel-text"><i>reading</i><i>3 findings</i></span></p>
+    <ol class="diff-lines">
+        <li><i>12</i>  export async function getOrder(id) {</li>
+        <li class="cut"><i></i>-   return cache.get(id);</li>
+        <li class="new hit h1"><i>13</i>+   const apiKey = "abcdef1234567890XYZ";</li>
+        <li class="new hit h2"><i>14</i>+   const q = "SELECT * FROM orders WHERE id = " + id;</li>
+        <li class="new"><i>15</i>+   try {</li>
+        <li class="new"><i>16</i>+     return await db.run(q, apiKey);</li>
+        <li class="new hit h3"><i>17</i>+   } catch (err) {}</li>
+        <li><i>18</i>  }</li>
+    </ol>
+    <span class="scan"></span>
+    <p class="find f1"><b>critical</b> hardcoded credential</p>
+    <p class="find f2"><b>high</b> SQL string concatenation</p>
+    <p class="find f3"><b>high</b> swallowed exception</p>
+</div>

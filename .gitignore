@@ -46,3 +46,9 @@ venv.bak/
 .vscode/
 .idea/
 *.swp
+
+# Built by collectstatic
+staticfiles/
+
+# Built by build_site
+public/
