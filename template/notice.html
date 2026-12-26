@@ -1,0 +1,25 @@
+{% load static %}<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    {% if static_copy %}<meta http-equiv="Content-Security-Policy" content="{{ policy }}">
+    <meta name="referrer" content="strict-origin-when-cross-origin">
+    {% endif %}<meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex">
+    <meta name="theme-color" content="#08090d">
+    <title>{{ title }} | ersin.dev</title>
+    <link rel="icon" href="{% static 'img/favicon.svg' %}" type="image/svg+xml">
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body>
+<main class="notice ctr">
+    <a class="logo" href="/" aria-label="ersin.dev, home">
+        <img src="{% static 'img/favicon.svg' %}" width="34" height="34" alt="">
+        <span>ersin<em>.dev</em></span>
+    </a>
+    <h1>{{ title }}</h1>
+    {% if text %}<p>{{ text }}</p>{% endif %}
+    <a class="btn" href="/">Back to the site</a>
+</main>
+</body>
+</html>

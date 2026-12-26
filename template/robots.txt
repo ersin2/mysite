@@ -1,5 +1,2 @@
 User-agent: *
 Allow: /
-Disallow: /secret-hq-admin/
-
-Sitemap: https://yourdomain.com/sitemap.xml

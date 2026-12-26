@@ -1,38 +1,86 @@
-version: '3.8'
+# Copy .env.example to .env and fill it in first. Only Caddy is open to the internet.
+x-locked: &locked
+  restart: unless-stopped
+  security_opt: ["no-new-privileges:true"]
+  logging:
+    options: { max-size: 10m, max-file: "3" }
 
 services:
-  web:
-    build: .
-    command: gunicorn mysite.wsgi:application --bind 0.0.0.0:8000
-    volumes:
-      - .:/app
-    ports:
-      - "8000:8000"
+  caddy:
+    <<: *locked
+    image: caddy:2-alpine
+    ports: ["80:80", "443:443", "443:443/udp"]
     environment:
-      - DJANGO_SETTINGS_MODULE=mysite.settings.prod
-      - DATABASE_URL=postgres://ersin:pentagonsecure@db:5432/portfolio
-      - SECRET_KEY=django-insecure-replace-this-in-production
-      - ALLOWED_HOSTS=*
-      - REDIS_URL=redis://redis:6379/1
+      SITE_DOMAIN: ${SITE_DOMAIN:?Set SITE_DOMAIN in .env}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - uploads:/uploads:ro,nocopy
+      - caddy_data:/data
+    cap_drop: [ALL]
+    cap_add: [NET_BIND_SERVICE]
+    read_only: true
+    tmpfs: [/config, /tmp]
+    networks: [front]
+    depends_on: [web]
+
+  web:
+    <<: *locked
+    build: .
+    environment:
+      SECRET_KEY: ${SECRET_KEY:?Set SECRET_KEY in .env}
+      ADMIN_PATH: ${ADMIN_PATH:?Set ADMIN_PATH in .env}
+      ALLOWED_HOSTS: ${SITE_DOMAIN}
+      DATABASE_URL: postgres://portfolio:${DB_PASSWORD:?Set DB_PASSWORD in .env}@db:5432/portfolio
+      REDIS_URL: redis://:${REDIS_PASSWORD:?Set REDIS_PASSWORD in .env}@redis:6379/0
+      HSTS_ALL_SUBDOMAINS: ${HSTS_ALL_SUBDOMAINS:-}
+      CONTACT_NOTIFY_EMAIL: ${CONTACT_NOTIFY_EMAIL:-}
+      EMAIL_HOST: ${EMAIL_HOST:-}
+      EMAIL_HOST_USER: ${EMAIL_HOST_USER:-}
+      EMAIL_HOST_PASSWORD: ${EMAIL_HOST_PASSWORD:-}
+    volumes: [uploads:/uploads]
+    cap_drop: [ALL]
+    read_only: true
+    tmpfs: [/tmp]
+    networks: [front, back]
     depends_on:
-      - db
-      - redis
+      db: { condition: service_healthy }
+      redis: { condition: service_started }
 
   db:
-    image: postgres:15-alpine
-    volumes:
-      - postgres_data:/var/lib/postgresql/data/
+    <<: *locked
+    image: postgres:17-alpine
     environment:
-      - POSTGRES_USER=ersin
-      - POSTGRES_PASSWORD=pentagonsecure
-      - POSTGRES_DB=portfolio
-    ports:
-      - "5432:5432"
+      POSTGRES_USER: portfolio
+      POSTGRES_DB: portfolio
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+      POSTGRES_INITDB_ARGS: --auth-host=scram-sha-256
+    cap_drop: [ALL]
+    cap_add: [CHOWN, DAC_OVERRIDE, FOWNER, SETGID, SETUID]
+    volumes: [postgres_data:/var/lib/postgresql/data]
+    networks: [back]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U portfolio"]
+      interval: 5s
+      retries: 12
 
   redis:
-    image: redis:7-alpine
-    ports:
-      - "6379:6379"
+    <<: *locked
+    image: redis:8-alpine
+    environment:
+      REDIS_PASSWORD: ${REDIS_PASSWORD}
+    user: redis
+    cap_drop: [ALL]
+    # Only counters live here, so nothing is written to disk.
+    command: ["sh", "-c", "exec redis-server --save '' --appendonly no --maxmemory 64mb --maxmemory-policy volatile-ttl --requirepass \"$$REDIS_PASSWORD\""]
+    read_only: true
+    networks: [back]
+
+networks:
+  front:
+  back:
+    internal: true
 
 volumes:
   postgres_data:
+  uploads:
+  caddy_data:

@@ -1,10 +1,11 @@
-from rest_framework import viewsets
-from .models import PortfolioProject
-from .serializers import PortfolioProjectSerializer
+from rest_framework.viewsets import ReadOnlyModelViewSet
 
-class PortfolioProjectViewSet(viewsets.ReadOnlyModelViewSet):
-    """
-    API endpoint that allows projects to be viewed.
-    """
-    queryset = PortfolioProject.objects.all().order_by('-created_at')
+from apps.my_portfolio.models import PortfolioProject
+from apps.my_portfolio.serializers import PortfolioProjectSerializer
+
+
+class PortfolioProjectViewSet(ReadOnlyModelViewSet):
+    """Projects as JSON. Reading only: there is no way to change data here."""
+
+    queryset = PortfolioProject.objects.all()
     serializer_class = PortfolioProjectSerializer
