@@ -203,7 +203,7 @@ function createSnake() {
   /* Where the snake goes: beside every heading, behind every card. */
   function route() {
     const win = box('#hero-window'), hero = box('#home'), work = box('#work'), school = box('#school'), about = box('#about');
-    const skills = box('#skills'), process = box('#process'), contact = box('#contact');
+    const skills = box('#skills'), stack = box('#stack'), contact = box('#contact');
     const wide = W > 1180;
     /* it waits behind the opening and comes out from under its lower edge, where the big head has just left */
     const edge = $('#open').offsetHeight, end = hero.y + hero.h;
@@ -212,7 +212,7 @@ function createSnake() {
       ? [[x, edge + 20], [x, hero.y + 30], [win.x + win.w * 0.62, win.y - R * 1.15], [win.x + win.w * 0.9, win.y - R * 1.05], [W * 0.985, win.y + win.h * 0.3], [W * 0.97, win.y + win.h * 0.8], [W * 0.82, end - 30]]
       : [[x, edge + 20], [W * 0.78, hero.y + 34], [W * 0.42, hero.y + 72], [W * 0.1, hero.y + 84], [W * -0.03, hero.y + 170], [W * -0.02, win.y - 40], [W * 0.1, win.y + win.h * 0.5], [W * -0.02, win.y + win.h * 0.92], [W * -0.05, end - 24], [W * 0.26, end + 48]];
     const down = [];
-    const heads = [[school, school.h], [about, about.h], [skills, skills.h], [process, process.h]];
+    const heads = [[school, school.h], [about, about.h], [skills, skills.h], [stack, stack.h]];
     const top = parseFloat(getComputedStyle($('#work')).paddingTop);
     /* projects: past the heading, then through every scene */
     const row = box('.arc');
@@ -268,10 +268,12 @@ function createSnake() {
       const title = s.y + top + (wide ? 40 : 30);
       if (s === skills && wide) { down.push([W * 0.004, s.y + top - 30], [W * 0.002, s.y + top + 210], [W * 0.1, s.y + top + 385], [W * 0.33, s.y + top + 400]); return; }
       if (!wide) {
-        const under = s.y + top + $(`#${['school', 'about', 'skills', 'process'][i]} .sec-hd`).offsetHeight;
+        const under = s.y + top + $(`#${['school', 'about', 'skills', 'stack'][i]} .sec-hd`).offsetHeight;
         down.push([W * 0.9, title - 100], [W * 1.02, title - 20], [W * 1.04, under], [W * 0.7, under + 150]);
       } else down.push([W * 0.72, title - 210], [W * 0.7, title - 110], [W * 0.78, title - 20], [W * 0.92, title + 60], [W * 0.89, title + 200], [W * 0.66, title + 280]);
-      const n = Math.max(1, Math.round((h - top - 200) / 620));
+      let n = Math.max(1, Math.round((h - top - 200) / 620));
+      /* the last section is left on the left side, or it would have to turn back on itself before the contacts */
+      if (s === stack && n % 2 === 0) n--;
       /* on a wide page it crosses in equal steps, and the last one leaves room to turn before the next heading */
       const first = title + 280, lowest = s.y + h - loop * 2.5;
       for (let k = 0; k < n; k++) {
@@ -767,7 +769,7 @@ function createField(snake, canvas, measure, finale, slide = () => 0) {
 
 /* ── Light: the snake's head shines on the cards that it passes ── */
 function createLight(snake) {
-  const cards = $$('.tool, .tile, .matrix-wrap, .steps, .contact').map((el) => ({ el, lit: false }));
+  const cards = $$('.tool, .tile, .matrix-wrap, .stack, .contact').map((el) => ({ el, lit: false }));
   const REACH = 420;
   function layout() {
     for (const c of cards) {

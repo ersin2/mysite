@@ -40,7 +40,7 @@ Open <http://127.0.0.1:8000/>. The admin is at `/admin/`.
 ## Edit the content
 
 - **Projects:** add a Portfolio Project in the admin. The first line of the description is the summary, and every further line becomes a bullet point. A project with the title of a built-in one replaces it.
-- **Email and links:** add a Site Contact Info record. An email address in this record replaces the one in `template/index.html`.
+- **Email and links:** add a Site Contact Info record. An email address or an Instagram link in this record replaces the one in `template/index.html`.
 - **Experience and skills:** edit `template/index.html`.
 
 ## Test it
