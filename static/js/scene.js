@@ -209,7 +209,7 @@ function createSnake() {
     const edge = $('#open').offsetHeight, end = hero.y + hero.h;
     const x = W * leave(), start = [[x, edge - L - 400], [x, edge - L * 0.5], [x, edge - R * 8]];
     const rest = wide
-      ? [[x, edge + 20], [x, hero.y + 30], [win.x + win.w * 0.62, win.y - R * 1.15], [win.x + win.w * 0.9, win.y - R * 1.05], [W * 0.985, win.y + win.h * 0.3], [W * 0.97, win.y + win.h * 0.8], [W * 0.8, end + 10]]
+      ? [[x, edge + 20], [x, hero.y + 30], [win.x + win.w * 0.62, win.y - R * 1.15], [win.x + win.w * 0.9, win.y - R * 1.05], [W * 0.985, win.y + win.h * 0.3], [W * 0.97, win.y + win.h * 0.8], [W * 0.82, end - 30]]
       : [[x, edge + 20], [W * 0.78, hero.y + 34], [W * 0.42, hero.y + 72], [W * 0.1, hero.y + 84], [W * -0.03, hero.y + 170], [W * -0.02, win.y - 40], [W * 0.1, win.y + win.h * 0.5], [W * -0.02, win.y + win.h * 0.92], [W * -0.05, end - 24], [W * 0.26, end + 48]];
     const down = [];
     const heads = [[school, school.h], [about, about.h], [skills, skills.h], [process, process.h]];
@@ -219,7 +219,9 @@ function createSnake() {
     pins = []; windows = [];
     const scenes = [];
     const pinned = matchMedia('(min-width: 1181px) and (min-height: 540px)').matches;
-    if (wide) down.push([W * 0.52, work.y + top - 60], [W * 0.84, work.y + top - 20], [W * 0.97, work.y + top + 110], [W * 1.04, row.y + row.h * 0.5], [W * 0.86, row.y + row.h + 50]);
+    /* where it turns back it goes round in a loop, wide enough for its own thickness */
+    const loop = R * 2.6, bend = [W * 0.6, (work.y + row.y) / 2 - R * 0.6];
+    if (wide) down.push([bend[0], bend[1] - loop], [bend[0] - loop, bend[1]], [bend[0], bend[1] + loop], [W * 0.84, bend[1] + loop + 6], [W * 1.02, row.y + row.h * 0.3], [W * 1.03, row.y + row.h * 0.75], [W * 0.86, row.y + row.h + 50]);
     else down.push([W * 0.9, work.y + top - 70], [W * 1.03, work.y + top + 20], [W * 1.02, row.y - 10], [W * 0.5, row.y + row.h * 0.45], [W * -0.04, row.y + row.h * 0.9]);
     $$('.stage').forEach((stage, i) => {
       const st = boxOf(stage), slab = stage.querySelector('.slab');
@@ -237,6 +239,8 @@ function createSnake() {
            [x(0.5), s.y + s.h + R * 1.6], [x(0.1), s.y + s.h + R * 1.6], [x(0, R * -2.8), s.y + s.h + R * 4], [x(0, R * -4), st.y + st.h - 90], [x(0, R * -3), st.y + st.h - 6]]
         /* and where a screen isn't held it slides down inside the margin and never touches the words */
         : [[x(0.3), s.y - 74], [x(0.62), s.y + s.h * 0.08], [x(1, R * 2.6), s.y + s.h * 0.3], [x(1, R * 2), s.y + s.h * 0.55], [x(1, R * 1.05), s.y + s.h * 0.8], [x(1, R * 1.05), s.y + s.h + R * 2], [x(1, R * 2.4), s.y + s.h + R * 7], [x(1, R * 4), st.y + st.h - 40], [x(1, R * 3), st.y + st.h + 24]];
+      /* it reaches the first screen from the right, so it turns back above its corner and goes on behind it */
+      if (wide && !i) at.splice(0, 4, [x(0.3), s.y - loop * 0.9], [x(0.3) - loop, s.y + loop * 0.1], [x(0.3), s.y + loop * 1.1], [x(0.8), s.y + s.h * 0.2]);
       if (hold) {
         /* between two screens the shift fades out, from the last point of one to the first of the next */
         if (pinned) {
@@ -266,14 +270,41 @@ function createSnake() {
       if (!wide) {
         const under = s.y + top + $(`#${['school', 'about', 'skills', 'process'][i]} .sec-hd`).offsetHeight;
         down.push([W * 0.9, title - 100], [W * 1.02, title - 20], [W * 1.04, under], [W * 0.7, under + 150]);
-      } else down.push([W * 0.72, title - 210], [W * 0.7, title - 110], [W * 0.78, title - 20], [W * 0.92, title + 70], [W * 0.88, title + 190], [W * 0.66, title + 250]);
+      } else down.push([W * 0.72, title - 210], [W * 0.7, title - 110], [W * 0.78, title - 20], [W * 0.92, title + 60], [W * 0.89, title + 200], [W * 0.66, title + 280]);
       const n = Math.max(1, Math.round((h - top - 200) / 620));
-      for (let k = 0; k < n; k++) down.push([k % 2 ? W * 0.97 : W * 0.03, title + 200 + ((h - top - 240) * (k + 0.75)) / n]);
+      /* on a wide page it crosses in equal steps, and the last one leaves room to turn before the next heading */
+      const first = title + 280, lowest = s.y + h - loop * 2.5;
+      for (let k = 0; k < n; k++) {
+        const x = k % 2 ? W * 0.97 : W * 0.03, y = wide ? first + ((lowest - first) * (k + 1)) / n : title + 200 + ((h - top - 240) * (k + 0.75)) / n;
+        if (!wide) { down.push([x, y]); continue; }
+        const inner = k % 2 ? W * 0.9 : W * 0.1;
+        down.push([inner, y - loop * 0.95], [x, y], [inner, y + loop * 0.95]);
+      }
     });
     const close = contact.y + contact.h + (wide ? 82 : 44);
     down.push([W * 0.45, contact.y + top - 70], [W * 0.88, contact.y + top - 60], [W * 1.02, contact.y + contact.h * 0.55], [W * 0.95, close - 10], [W * 0.7, close + 4], [W * 0.5, close - 6], [W * (wide ? 0.34 : 0.3), close]);
     const shift = start.length + rest.length;
     return { points: [...start, ...rest, ...down], home: start.length - 1, scenes: scenes.map((p) => ({ ...p, from: p.from + shift })) };
+  }
+
+  /* No turn may be tighter than the body is thick, or the tube folds flat. On a circle two points of
+     the path are a known distance apart. Where they are closer, both are pushed away from each other,
+     so a hairpin opens into a round loop and everything else stays where it is. */
+  function unfold(X, Y, n, rounds) {
+    const tight = R * 1.8, spans = [0.8, 1.6, 2.6].map((part) => { const m = 2 * Math.round((tight * part) / 2 / STEP); return [m, 2 * tight * Math.sin((m * STEP) / 2 / tight)]; });
+    for (let round = 0; round < rounds; round++) {
+      for (const [m, apart] of spans) {
+        for (let i = 1; i < n - m; i++) {
+          const x = X[i + m] - X[i], y = Y[i + m] - Y[i], d = Math.hypot(x, y) || 0.01;
+          if (d >= apart) continue;
+          const push = ((apart - d) / d) * 0.12;
+          X[i] -= x * push; Y[i] -= y * push; X[i + m] += x * push; Y[i + m] += y * push;
+        }
+      }
+      for (let i = 1; i < n - 1; i++) {
+        X[i] += ((X[i - 1] + X[i + 1]) / 2 - X[i]) * 0.5; Y[i] += ((Y[i - 1] + Y[i + 1]) / 2 - Y[i]) * 0.5;
+      }
+    }
   }
 
   function sharpen() {
@@ -335,6 +366,11 @@ function createSnake() {
       }
     }
     path = even;
+    if (W > 1180) {
+      const X = path.map((q) => q[0]), Y = path.map((q) => q[1]);
+      unfold(X, Y, path.length, 40);
+      path = X.map((x, i) => [x, Y[i]]);
+    }
     data = new Float32Array((Math.ceil(L / STEP) + 60) * 2 * 8 + 400);
   }
 
@@ -395,7 +431,7 @@ function createSnake() {
   }
   /* a held scene squeezes the path between two screens: round it off, the snout stays where it is */
   function relax() {
-    const reach = Math.round((R * 1.7) / STEP);
+    const reach = Math.round((R * (W > 1180 ? 2.1 : 1.7)) / STEP);
     for (let pass = 0; pass < 2; pass++) {
       for (let i = 0; i < count; i++) { SX[i + 1] = SX[i] + TX[i]; SY[i + 1] = SY[i] + TY[i]; }
       for (let i = 1; i < count - 1; i++) {
