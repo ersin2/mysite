@@ -328,17 +328,19 @@
     </div>
 </section>
 
-<section class="ctr section" id="process">
+<section class="ctr section" id="stack">
     <header class="sec-hd">
-        <h2>How I work.</h2>
-        <p>I build with AI coding agents, Claude Code and Codex. The decisions and the release are mine.</p>
+        <h2>What I<br>work with.</h2>
+        <p>The tools I use most, and what I did with each one.</p>
     </header>
-    <ol class="steps">
-        <li><h3>Requirements</h3><p>I write down what the change must do and what it must not touch.</p></li>
-        <li><h3>Branch</h3><p>An agent works on its own branch, so main always stays usable.</p></li>
-        <li><h3>Review</h3><p>A separate reviewer checks the change. Problems go back to the branch.</p></li>
-        <li><h3>Release</h3><p>Tests run in CI. Then I approve the release by hand.</p></li>
-    </ol>
+    <ul class="stack">
+        <li><h3>Python</h3><div><p>My main language. In the review service it scans parts of a code change at the same time, and in Document Agent I wrote the whole agent loop by hand.</p><p class="stack-in"><a href="#project-3">Diff Review</a> <a href="#project-7">Document Agent</a></p></div></li>
+        <li><h3>Django</h3><div><p>Whole products: accounts, admin, payments and background work. This site runs on it too.</p><p class="stack-in"><a href="#project-1">CVAI</a> <a href="#project-2">ReliefDesk</a> <a href="#project-8">Eco Cakes</a></p></div></li>
+        <li><h3>FastAPI</h3><div><p>APIs that answer at once, do the slow part in the background and stream the result as it comes.</p><p class="stack-in"><a href="#project-3">Diff Review</a></p></div></li>
+        <li><h3>PostgreSQL</h3><div><p>Row locks, so many requests can't overspend one budget. An order and its items are saved together or not at all.</p><p class="stack-in"><a href="#project-1">CVAI</a> <a href="#project-8">Eco Cakes</a></p></div></li>
+        <li><h3>AI models</h3><div><p>Claude, Gemini and Groq through their APIs. Plain code checks what the model says before anyone relies on it.</p><p class="stack-in"><a href="#project-1">CVAI</a> <a href="#project-5">Support Agent</a> <a href="#project-6">Page Summary</a></p></div></li>
+        <li><h3>TypeScript</h3><div><p>Live screens with React and WebSockets. For small tools and the snake on this page, plain JavaScript is enough.</p><p class="stack-in"><a href="#project-4">HouseCup</a></p></div></li>
+    </ul>
 </section>
 
 <div class="strip" aria-hidden="true"><span>01100101</span><i></i><span>01110010</span><i></i><span>01110011</span><i></i><span>01101001</span><i></i><span>01101110</span></div>
@@ -351,7 +353,7 @@
                 {% firstof contacts.email 'uraiymoversin@gmail.com' as email %}<li><a href="mailto:{{ email }}"><span>Email</span><b>{{ email }}</b></a></li>
                 <li><a href="https://www.linkedin.com/in/ersin-uraiymov-938086293/"><span>LinkedIn</span><b>Ersin Uraiymov</b></a></li>
                 <li><a href="{{ contacts.github_url|default:'https://github.com/ersin2' }}"><span>GitHub</span><b>ersin2</b></a></li>
-                {% if contacts.instagram_url %}<li><a href="{{ contacts.instagram_url }}"><span>Instagram</span><b>Open profile</b></a></li>{% endif %}
+                <li><a href="{{ contacts.instagram_url|default:'https://www.instagram.com/ura1movvv.1/' }}"><span>Instagram</span><b>{% if contacts.instagram_url %}Open profile{% else %}@ura1movvv.1{% endif %}</b></a></li>
                 <li><p><span>My time</span><b><time class="clock">UTC+8</time> in Kuala Lumpur</b></p></li>
             </ul>
         </div>
