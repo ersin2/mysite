@@ -209,7 +209,8 @@ class TestStaticCopy:
             assert f'<h3>{project["title"]}</h3>' in page
         assert '<link rel="canonical" href="https://example.com/">' in page
 
-        assert '<form' not in page and 'csrf' not in page and 'mailto:' not in page
+        assert '<form' not in page and 'csrf' not in page
+        assert 'href="mailto:' in page
         assert page.index('Content-Security-Policy') < page.index('<link')
         assert not (tmp_path / 'static' / 'admin').exists()
 

@@ -348,7 +348,7 @@
         <div>
             <h2>Let's build<br>something<br><span class="grad">legendary.</span></h2>
             <ul class="contact-links">
-                {% if contacts.email %}<li><a href="mailto:{{ contacts.email }}"><span>Email</span><b>{{ contacts.email }}</b></a></li>{% endif %}
+                {% firstof contacts.email 'uraiymoversin@gmail.com' as email %}<li><a href="mailto:{{ email }}"><span>Email</span><b>{{ email }}</b></a></li>
                 <li><a href="https://www.linkedin.com/in/ersin-uraiymov-938086293/"><span>LinkedIn</span><b>Ersin Uraiymov</b></a></li>
                 <li><a href="{{ contacts.github_url|default:'https://github.com/ersin2' }}"><span>GitHub</span><b>ersin2</b></a></li>
                 {% if contacts.instagram_url %}<li><a href="{{ contacts.instagram_url }}"><span>Instagram</span><b>Open profile</b></a></li>{% endif %}

@@ -618,7 +618,8 @@ h1 { position: relative; }
   .matrix thead td { width: 29%; }
   .matrix thead th { height: 116px; font-size: 0.8125rem; }
   .contact { padding: 40px 24px; }
-  .contact-links b { font-size: 1.0625rem; }
+  .contact-links a, .contact-links p { column-gap: 12px; }
+  .contact-links b { font-size: min(1.0625rem, 4.5vw); }
   form { grid-template-columns: minmax(0, 1fr); }
   .footer { margin-top: 90px; }
 }
